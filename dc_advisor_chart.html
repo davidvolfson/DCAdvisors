@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Centre M&A — Advisor League Table</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: #ffffff;
+    color: #0f1923;
+    font-family: 'DM Sans', sans-serif;
+    padding: 36px 28px 48px;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  .eyebrow { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: #2356a0; margin-bottom: 8px; }
+
+  h1 { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 900; color: #0f1923; line-height: 1.1; margin-bottom: 6px; }
+  h1 em { font-style: normal; color: #2356a0; }
+
+  .subtitle { font-size: 12px; color: #7a8898; margin-bottom: 24px; }
+
+  .stats { display: flex; gap: 0; margin-bottom: 24px; border: 1px solid #dde1e8; border-radius: 4px; overflow: hidden; }
+  .stat { flex: 1; padding: 14px 20px; border-right: 1px solid #dde1e8; background: #f8f9fb; }
+  .stat:last-child { border-right: none; }
+  .stat-val { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: #1a3a5c; }
+  .stat-lbl { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #7a8898; margin-top: 2px; }
+
+  .legend { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; padding: 10px 16px; background: #f5f7fa; border-left: 3px solid #1a3a5c; border-radius: 2px; align-items: center; }
+  .leg { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: #3a4a5a; }
+  .pill-sample { display: inline-flex; align-items: center; justify-content: center; height: 20px; padding: 0 7px; border-radius: 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.05em; white-space: nowrap; }
+  .ps-sell    { background: #ddeaf8; color: #1a56a0; border: 1px solid #b0ccea; }
+  .ps-sell-ld { background: #1a56a0; color: #fff; border: 1px solid #1a56a0; }
+  .ps-buy     { background: #d4ede0; color: #1a7a4a; border: 1px solid #9ecfb4; }
+  .ps-buy-ld  { background: #1a7a4a; color: #fff; border: 1px solid #1a7a4a; }
+
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12px; }
+
+  thead th { padding: 0; vertical-align: bottom; }
+
+  th.bank-th { text-align: left; padding: 0 20px 0 0; vertical-align: bottom; min-width: 185px; }
+  .bank-th-inner { display: block; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #7a8898; font-weight: 500; padding-bottom: 10px; border-bottom: 2px solid #0f1923; }
+
+  th.deal-th { min-width: 105px; vertical-align: bottom; padding: 0 5px; cursor: pointer; }
+  th.deal-th:hover .deal-col-inner { background: #f0f5fb; border-radius: 6px 6px 0 0; }
+
+  .deal-col-inner { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 4px 10px; border-bottom: 2px solid #0f1923; gap: 3px; transition: background 0.15s; }
+  .deal-name { font-size: 12px; font-weight: 700; color: #0f1923; white-space: nowrap; }
+  .deal-tev  { font-size: 10px; color: #7a8898; white-space: nowrap; }
+  .deal-year { font-size: 9px; font-weight: 600; color: #2356a0; background: #edf2fc; padding: 2px 6px; border-radius: 2px; white-space: nowrap; }
+  .deal-info-btn { font-size: 9px; color: #2356a0; background: #edf2fc; border: 1px solid #b8cef0; border-radius: 10px; padding: 1px 7px; margin-top: 2px; cursor: pointer; white-space: nowrap; letter-spacing: 0.03em; transition: background 0.15s; }
+  th.deal-th:hover .deal-info-btn { background: #2356a0; color: #fff; }
+  .deal-lead-sell { font-size: 9px; color: #1a56a0; font-weight: 600; white-space: nowrap; background: #ddeaf8; padding: 1px 5px; border-radius: 2px; }
+  .deal-lead-buy  { font-size: 9px; color: #1a7a4a; font-weight: 600; white-space: nowrap; background: #d4ede0; padding: 1px 5px; border-radius: 2px; }
+
+  th.count-th { text-align: left; padding: 0 0 0 16px; vertical-align: bottom; min-width: 150px; }
+  .count-th-inner { display: block; font-size: 9px; letter-spacing: 0.18em; text-transform: uppercase; color: #7a8898; font-weight: 500; padding-bottom: 10px; border-bottom: 2px solid #0f1923; }
+
+  tbody tr { transition: background 0.12s; }
+  tbody tr:hover td { background: #f0f5fb !important; }
+  tbody td { border-bottom: 1px solid #eaedf0; vertical-align: middle; }
+
+  td.bank-cell { padding: 8px 20px 8px 0; white-space: nowrap; }
+  .bank-inner { display: flex; align-items: center; gap: 8px; }
+
+  .rank-badge { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; font-size: 10px; font-weight: 700; flex-shrink: 0; background: #f0f2f5; color: #7a8898; }
+  .rank-badge.r1 { background: #fdf3d0; color: #b8860b; }
+  .rank-badge.r2 { background: #edf0f3; color: #4a6070; }
+  .rank-badge.r3 { background: #f5ede8; color: #8a5a3a; }
+
+  .bank-name-text { font-size: 13px; font-weight: 600; color: #0f1923; }
+
+  td.role-cell { text-align: center; padding: 5px 4px; min-width: 105px; }
+
+  .pill { display: inline-flex; align-items: center; justify-content: center; height: 22px; padding: 0 8px; border-radius: 3px; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; white-space: nowrap; }
+  .pill-sell    { background: #ddeaf8; color: #1a56a0; border: 1px solid #b0ccea; }
+  .pill-sell-ld { background: #1a56a0; color: #fff; border: 1px solid #1a56a0; }
+  .pill-buy     { background: #d4ede0; color: #1a7a4a; border: 1px solid #9ecfb4; }
+  .pill-buy-ld  { background: #1a7a4a; color: #fff; border: 1px solid #1a7a4a; }
+  .no-role { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #dde0e5; }
+
+  td.count-cell { padding: 8px 0 8px 16px; vertical-align: middle; }
+  .count-row { display: flex; align-items: center; gap: 10px; }
+  .count-num { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: #0f1923; min-width: 24px; }
+  .count-bar-track { flex: 1; height: 8px; background: #e8eaed; border-radius: 4px; overflow: hidden; max-width: 100px; }
+  .count-bar { height: 100%; border-radius: 4px; background: #1a3a5c; width: 0; transition: width 0.9s cubic-bezier(0.16,1,0.3,1); }
+
+  tr.sep-row td { height: 3px; background: #c8d8ea; border: none; padding: 0; }
+  tr.top-group td { background: #fafcff; }
+
+  .source { margin-top: 24px; font-size: 10px; color: #9aa4b0; border-top: 1px solid #e8eaed; padding-top: 12px; line-height: 1.7; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(10, 18, 30, 0.55);
+    backdrop-filter: blur(3px);
+    z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+
+  .modal {
+    background: #fff;
+    border-radius: 8px;
+    width: 520px;
+    max-width: 92vw;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(10,18,30,0.22);
+    transform: translateY(12px) scale(0.98);
+    transition: transform 0.22s ease, opacity 0.22s ease;
+    opacity: 0;
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); opacity: 1; }
+
+  .modal-header {
+    padding: 24px 24px 16px;
+    border-bottom: 1px solid #eaedf0;
+    position: relative;
+  }
+  .modal-eyebrow { font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: #2356a0; margin-bottom: 4px; }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 900; color: #0f1923; margin-bottom: 2px; }
+  .modal-sub { font-size: 12px; color: #7a8898; }
+
+  .modal-close {
+    position: absolute; top: 20px; right: 20px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #f0f2f5; border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; color: #5a6a7a;
+    transition: background 0.15s;
+  }
+  .modal-close:hover { background: #dde1e8; }
+
+  .modal-body { padding: 20px 24px 24px; }
+
+  .modal-kv-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 20px;
+    margin-bottom: 20px;
+  }
+  .modal-kv { }
+  .modal-kv-label { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: #9aa4b0; margin-bottom: 3px; }
+  .modal-kv-value { font-size: 13px; font-weight: 600; color: #0f1923; line-height: 1.3; }
+  .modal-kv-value.accent { color: #2356a0; }
+
+  .modal-divider { height: 1px; background: #eaedf0; margin: 16px 0; }
+
+  .modal-section-label { font-size: 9px; letter-spacing: 0.15em; text-transform: uppercase; color: #9aa4b0; margin-bottom: 8px; }
+
+  .modal-summary { font-size: 13px; color: #2a3a4a; line-height: 1.65; }
+
+  .modal-advisors { display: flex; flex-direction: column; gap: 8px; }
+  .modal-adv-row { display: flex; align-items: flex-start; gap: 10px; }
+  .modal-adv-side { font-size: 10px; font-weight: 700; min-width: 36px; padding-top: 1px; }
+  .modal-adv-side.sell { color: #1a56a0; }
+  .modal-adv-side.buy  { color: #1a7a4a; }
+  .modal-adv-names { font-size: 12px; color: #2a3a4a; line-height: 1.5; }
+  .modal-adv-lead { font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="eyebrow">M&amp;A Intelligence · 2021–2025</div>
+  <h1>Data Centre <em>Advisor</em> League Table</h1>
+  <p class="subtitle">Select precedent transactions — financial advisor roles by deal. Click a deal column to see transaction details.</p>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-val">8</div><div class="stat-lbl">Transactions</div></div>
+    <div class="stat"><div class="stat-val">~€80bn</div><div class="stat-lbl">Aggregate TEV</div></div>
+    <div class="stat"><div class="stat-val">19</div><div class="stat-lbl">Advisors Tracked</div></div>
+    <div class="stat"><div class="stat-val">Goldman Sachs</div><div class="stat-lbl">#1 · 5 deals</div></div>
+  </div>
+
+  <div class="legend">
+    <div class="leg"><span class="pill-sample ps-sell-ld">SELL ★</span>Lead sell-side</div>
+    <div class="leg"><span class="pill-sample ps-sell">SELL</span>Co sell-side</div>
+    <div class="leg"><span class="pill-sample ps-buy-ld">BUY ★</span>Lead buy-side</div>
+    <div class="leg"><span class="pill-sample ps-buy">BUY</span>Co buy-side</div>
+    <div class="leg"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#dde0e5;"></span>&nbsp;Not involved</div>
+  </div>
+
+  <div class="tbl-wrap">
+    <table id="matrix"></table>
+  </div>
+
+  <div class="source">
+    Source: Company press releases, BusinessWire, Bloomberg, Reuters, RBC Capital Markets, BBVA CIB, TMT Finance Awards 2023, Mergersight, SEC filings, Dgtl Infra, Seeking Alpha.<br>
+    ★ = confirmed lead advisor role. J.P. Morgan shown as sell-side lead on Green; Rothschild shown as buy-side lead on NabiaX — both per proprietary intelligence. Financial advisors only; legal counsel excluded.
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <div class="modal-eyebrow" id="modalEyebrow"></div>
+      <div class="modal-title" id="modalTitle"></div>
+      <div class="modal-sub" id="modalSub"></div>
+      <button class="modal-close" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-kv-grid" id="modalKV"></div>
+      <div class="modal-divider"></div>
+      <div class="modal-section-label">Transaction Summary</div>
+      <div class="modal-summary" id="modalSummary"></div>
+      <div class="modal-divider"></div>
+      <div class="modal-section-label">Financial Advisors</div>
+      <div class="modal-advisors" id="modalAdvisors"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const deals = [
+  {
+    name: "Aligned Data Centers", short: "Aligned", year: "Oct-25", tev: "$40bn", type: "Outright Sale",
+    seller: "Macquarie Asset Management", buyer: "BlackRock GIP / MGX / AIP",
+    impliedMultiple: "~20.0x", ntmMultiple: "~25.0x",
+    summary: "The largest-ever data centre acquisition globally, valuing Aligned at ~$40bn enterprise value. Macquarie Asset Management sold its stake after growing Aligned from 85MW to a 50-campus, 5GW platform across the Americas since 2018. The buyers — BlackRock's GIP, Abu Dhabi's MGX and the AI Infrastructure Partnership (AIP, co-founded by BlackRock, MGX, Microsoft and Nvidia) — positioned the deal as a cornerstone investment in AI compute infrastructure. The deal was AIP's inaugural transaction. Expected to close H1 2026.",
+    sellAdvisors: [{ lead: true, name: "Guggenheim Securities" }, { lead: false, name: "Goldman Sachs" }, { lead: false, name: "Deutsche Bank" }, { lead: false, name: "J.P. Morgan" }, { lead: false, name: "Wells Fargo" }, { lead: false, name: "TD Securities" }, { lead: false, name: "BofA Securities" }],
+    buyAdvisors:  [{ lead: true, name: "Morgan Stanley" }],
+    debtAdvisors: []
+  },
+  {
+    name: "Green Group AG", short: "Green", year: "Jul-25", tev: "€2.2bn", type: "Outright Sale",
+    seller: "InfraVia Capital Partners", buyer: "IFM Investors (IFM GIF)",
+    impliedMultiple: "~20.3x", ntmMultiple: "~28.3x",
+    summary: "IFM Investors acquired Swiss hyperscale and enterprise data centre operator Green Group from InfraVia Capital Partners, which had owned the business for eight years. Green operates six data centres across four campuses in the Zurich region and holds long-term contracts with global cloud providers. The deal marked IFM's entry into the Swiss digital infrastructure market. Signed July 2025, closed October 30, 2025.",
+    sellAdvisors: [{ lead: true, name: "J.P. Morgan" }],
+    buyAdvisors:  [{ lead: true, name: "Nomura" }],
+    debtAdvisors: []
+  },
+  {
+    name: "Nabiax", short: "NabiaX", year: "Nov-24", tev: "~€1bn", type: "Outright Sale",
+    seller: "Asterion Industrial Partners / Telefónica", buyer: "Aermont Capital",
+    impliedMultiple: "~18.0x", ntmMultiple: "~30.0x",
+    summary: "Spain's leading data centre operator was sold by Asterion Industrial Partners (80%) and Telefónica (20%) to Aermont Capital, a European real estate-focused asset manager that had formed a strategic partnership with Singapore's Keppel Corporation. Nabiax was originally carved out of Telefónica by Asterion in 2019. The portfolio comprises three data centres in Madrid and Barcelona with 35MW installed IT power and potential to scale to 100MW+. Aermont plans to accelerate European expansion.",
+    sellAdvisors: [{ lead: true, name: "BBVA CIB" }],
+    buyAdvisors:  [{ lead: true, name: "Rothschild" }],
+    debtAdvisors: []
+  },
+  {
+    name: "AirTrunk", short: "AirTrunk", year: "Sep-24", tev: "A$24bn (~€14.6bn)", type: "Outright Sale",
+    seller: "Macquarie Asset Management / PSP Investments", buyer: "Blackstone / CPP Investments",
+    impliedMultiple: "Low 20.0s", ntmMultiple: "~24.0x",
+    summary: "The largest-ever data centre deal at the time, and Blackstone's biggest investment in Asia Pacific. Macquarie and PSP Investments sold their combined 88% stake (founder Robin Khuda retained a portion). AirTrunk operates 11 hyperscale data centres across Australia, Singapore, Hong Kong, Japan and Malaysia, growing from 450MW to 1.8GW under Macquarie's ownership. Blackstone (88%) and CPP Investments (12%) formed the buying consortium. Closed December 2024.",
+    sellAdvisors: [{ lead: true, name: "Goldman Sachs" }, { lead: true, name: "Macquarie Capital" }],
+    buyAdvisors:  [{ lead: true, name: "RBC Capital Markets" }, { lead: false, name: "Deutsche Bank" }, { lead: false, name: "Morgan Stanley" }, { lead: false, name: "Citigroup" }],
+    debtAdvisors: []
+  },
+  {
+    name: "Compass Datacenters", short: "Compass", year: "Jun-23", tev: "$5.5bn (~€5.2bn)", type: "Outright Sale",
+    seller: "RedBird Capital Partners / Azrieli Group", buyer: "Brookfield Infrastructure / Ontario Teachers'",
+    impliedMultiple: "~17.0x", ntmMultiple: "30.0x",
+    summary: "Brookfield Infrastructure and existing investor Ontario Teachers' Pension Plan acquired Compass Datacenters from RedBird Capital Partners and the Azrieli Group. Compass operates data centres across the US, Italy and Canada, serving hyperscale and enterprise customers. Brookfield had previously provided a $1.1bn loan facility to Compass ahead of the deal. Deutsche Bank acted as debt financing adviser rather than M&A advisor. The transaction closed in late 2023.",
+    sellAdvisors: [{ lead: true, name: "Goldman Sachs" }, { lead: true, name: "Guggenheim Securities" }],
+    buyAdvisors:  [{ lead: true, name: "BMO Capital Markets" }, { lead: true, name: "Scotiabank" }, { lead: false, name: "TD Securities" }, { lead: false, name: "Deutsche Bank Securities" }],
+    debtAdvisors: []
+  },
+  {
+    name: "Data4", short: "Data4", year: "Apr-23", tev: "~€3.5bn", type: "Outright Sale",
+    seller: "AXA Investment Managers Alts", buyer: "Brookfield Infrastructure",
+    impliedMultiple: "~20.0x", ntmMultiple: "~27.0x",
+    summary: "Brookfield Infrastructure's first major entry into European data centres. AXA IM Alts sold Data4, one of Europe's largest data centre platforms, after taking full ownership in 2018 and growing the platform to 31 data centres across France, Italy, Spain, Poland and Luxembourg with 850MW secured power. Danish pension fund PFA had held a 20% stake since 2020. Brookfield acquired the business to leverage its renewable energy and development capabilities across Europe. Completed August 2023.",
+    sellAdvisors: [{ lead: true, name: "Deutsche Bank" }],
+    buyAdvisors:  [],
+    debtAdvisors: []
+  },
+  {
+    name: "CyrusOne", short: "CyrusOne", year: "Jul-21", tev: "$15bn (~€14.1bn)", type: "Take Private",
+    seller: "CyrusOne (Public REIT)", buyer: "KKR / Global Infrastructure Partners",
+    impliedMultiple: "~23.0x (a)", ntmMultiple: "~25.0x",
+    summary: "KKR and Global Infrastructure Partners (GIP) took CyrusOne private at $90.50 per share, a 25% premium to its unaffected share price. CyrusOne was a premier global data centre REIT with 50+ facilities across the US and Europe serving ~1,000 customers including ~200 Fortune 1000 companies. The deal was the culmination of a strategic review conducted by CyrusOne's board. GIP subsequently merged with BlackRock in 2024, bringing CyrusOne into the BlackRock infrastructure portfolio. Closed March 2022.",
+    sellAdvisors: [{ lead: true, name: "Morgan Stanley" }, { lead: false, name: "DH Capital" }],
+    buyAdvisors:  [{ lead: true, name: "Goldman Sachs" }, { lead: false, name: "Barclays" }, { lead: false, name: "Wells Fargo" }, { lead: false, name: "Citigroup" }, { lead: false, name: "J.P. Morgan" }],
+    debtAdvisors: []
+  },
+  {
+    name: "QTS Realty Trust", short: "QTS", year: "Jun-21", tev: "$10bn (~€8.2bn)", type: "Take Private",
+    seller: "QTS Realty Trust (Public REIT)", buyer: "Blackstone (BIP + BREIT)",
+    impliedMultiple: "~25.0x (a)", ntmMultiple: "~27.9x",
+    summary: "Blackstone took QTS Realty Trust private at $78.00 per share, a 21% premium to QTS's closing price, in an all-cash transaction. QTS was a leading data centre REIT with over 7 million sq ft across North America and Europe. The deal was jointly owned by Blackstone Infrastructure Partners and Blackstone Real Estate Income Trust (BREIT), aligned with Blackstone's high-conviction 'data proliferation' investment theme. QTS' board ran a 40-day go-shop period with no superior proposal emerging. Closed August 2021.",
+    sellAdvisors: [{ lead: true, name: "Jefferies" }, { lead: false, name: "Morgan Stanley" }],
+    buyAdvisors:  [{ lead: true, name: "Citigroup" }, { lead: true, name: "Barclays" }, { lead: false, name: "Deutsche Bank" }, { lead: false, name: "Goldman Sachs" }, { lead: false, name: "J.P. Morgan" }],
+    debtAdvisors: []
+  }
+];
+
+const advisors = [
+  { name: "Goldman Sachs",     roles: ["S",  "", "", "SL", "SL", "",   "BL", "B" ] },
+  { name: "Deutsche Bank",     roles: ["S",  "", "", "B",  "B",  "SL", "",   "B" ] },
+  { name: "Morgan Stanley",    roles: ["BL", "", "", "B",  "",   "",   "SL", "S" ] },
+  { name: "J.P. Morgan",       roles: ["S",  "SL","","",  "",   "",   "B",  "B" ] },
+  { name: "Guggenheim",        roles: ["SL", "", "", "",   "SL", "",   "",   ""  ] },
+  { name: "Citigroup",         roles: ["",   "", "", "B",  "",   "",   "B",  "BL"] },
+  { name: "Barclays",          roles: ["",   "", "", "",   "",   "",   "B",  "BL"] },
+  { name: "RBC Capital Mkts",  roles: ["",   "", "", "BL", "",   "",   "",   ""  ] },
+  { name: "TD Securities",     roles: ["S",  "", "", "",   "B",  "",   "",   ""  ] },
+  { name: "Wells Fargo",       roles: ["S",  "", "", "",   "",   "",   "B",  ""  ] },
+  { name: "BofA Securities",   roles: ["S",  "", "", "",   "",   "",   "",   ""  ] },
+  { name: "Jefferies",         roles: ["",   "", "", "",   "",   "",   "",   "SL"] },
+  { name: "BMO Capital Mkts",  roles: ["",   "", "", "",   "BL", "",   "",   ""  ] },
+  { name: "Scotiabank",        roles: ["",   "", "", "",   "BL", "",   "",   ""  ] },
+  { name: "BBVA CIB",          roles: ["",   "", "SL","",  "",   "",   "",   ""  ] },
+  { name: "Macquarie Capital", roles: ["",   "", "", "SL", "",   "",   "",   ""  ] },
+  { name: "DH Capital",        roles: ["",   "", "", "",   "",   "",   "S",  ""  ] },
+  { name: "Nomura",            roles: ["",   "BL","","",  "",   "",   "",   ""  ] },
+  { name: "Rothschild",        roles: ["",   "", "BL","",  "",   "",   "",   ""  ] },
+];
+
+advisors.forEach(a => { a.count = a.roles.filter(r => r !== "").length; });
+advisors.sort((a,b) => b.count - a.count || a.name.localeCompare(b.name));
+const maxCount = advisors[0].count;
+
+// Build table
+const table = document.getElementById('matrix');
+const thead = document.createElement('thead');
+const trH = document.createElement('tr');
+
+const thBank = document.createElement('th');
+thBank.className = 'bank-th';
+thBank.innerHTML = '<span class="bank-th-inner">Bank / Advisor</span>';
+trH.appendChild(thBank);
+
+deals.forEach((d, di) => {
+  const th = document.createElement('th');
+  th.className = 'deal-th';
+  th.title = `Click for ${d.name} details`;
+  let leadHTML = '';
+  if (d.sellAdvisors.length) leadHTML += `<span class="deal-lead-sell">↑ ${d.sellAdvisors.find(a=>a.lead)?.name || ''}</span>`;
+  if (d.buyAdvisors.length)  leadHTML += `<span class="deal-lead-buy">↓ ${d.buyAdvisors.find(a=>a.lead)?.name || ''}</span>`;
+  th.innerHTML = `<div class="deal-col-inner">
+    <span class="deal-name">${d.short}</span>
+    <span class="deal-tev">${deals[di].tev.split(' ')[0]}</span>
+    <span class="deal-year">${d.year}</span>
+    <span class="deal-info-btn">ⓘ Details</span>
+    ${leadHTML}
+  </div>`;
+  th.addEventListener('click', () => openModal(di));
+  trH.appendChild(th);
+});
+
+const thCount = document.createElement('th');
+thCount.className = 'count-th';
+thCount.innerHTML = '<span class="count-th-inner">Total Deals</span>';
+trH.appendChild(thCount);
+thead.appendChild(trH);
+table.appendChild(thead);
+
+const tbody = document.createElement('tbody');
+
+function pillHTML(role) {
+  if (role === 'SL') return '<span class="pill pill-sell-ld">SELL ★</span>';
+  if (role === 'S')  return '<span class="pill pill-sell">SELL</span>';
+  if (role === 'BL') return '<span class="pill pill-buy-ld">BUY ★</span>';
+  if (role === 'B')  return '<span class="pill pill-buy">BUY</span>';
+  return '<span class="no-role"></span>';
+}
+
+advisors.forEach((adv, i) => {
+  const tr = document.createElement('tr');
+  if (i < 3) tr.className = 'top-group';
+  let badgeClass = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
+
+  const tdBank = document.createElement('td');
+  tdBank.className = 'bank-cell';
+  tdBank.innerHTML = `<div class="bank-inner"><span class="rank-badge ${badgeClass}">${i+1}</span><span class="bank-name-text">${adv.name}</span></div>`;
+  tr.appendChild(tdBank);
+
+  adv.roles.forEach(role => {
+    const td = document.createElement('td');
+    td.className = 'role-cell';
+    td.innerHTML = pillHTML(role);
+    tr.appendChild(td);
+  });
+
+  const tdCount = document.createElement('td');
+  tdCount.className = 'count-cell';
+  const barPct = Math.round((adv.count / maxCount) * 100);
+  tdCount.innerHTML = `<div class="count-row"><span class="count-num">${adv.count}</span><div class="count-bar-track"><div class="count-bar" data-pct="${barPct}"></div></div></div>`;
+  tr.appendChild(tdCount);
+  tbody.appendChild(tr);
+
+  if (i === 2) {
+    const sep = document.createElement('tr');
+    sep.className = 'sep-row';
+    const sepTd = document.createElement('td');
+    sepTd.colSpan = deals.length + 2;
+    sep.appendChild(sepTd);
+    tbody.appendChild(sep);
+  }
+});
+
+table.appendChild(tbody);
+
+// Animate bars
+window.addEventListener('load', () => {
+  setTimeout(() => { document.querySelectorAll('.count-bar').forEach(b => { b.style.width = b.dataset.pct + '%'; }); }, 250);
+});
+
+// Modal logic
+const overlay = document.getElementById('modalOverlay');
+const modalClose = document.getElementById('modalClose');
+
+function openModal(idx) {
+  const d = deals[idx];
+  document.getElementById('modalEyebrow').textContent = `${d.type} · ${d.year}`;
+  document.getElementById('modalTitle').textContent = d.name;
+  document.getElementById('modalSub').textContent = `${d.seller} → ${d.buyer}`;
+
+  document.getElementById('modalKV').innerHTML = `
+    <div class="modal-kv"><div class="modal-kv-label">Enterprise Value</div><div class="modal-kv-value accent">${d.tev}</div></div>
+    <div class="modal-kv"><div class="modal-kv-label">Transaction Type</div><div class="modal-kv-value">${d.type}</div></div>
+    <div class="modal-kv"><div class="modal-kv-label">Implied Buydown Multiple</div><div class="modal-kv-value">${d.impliedMultiple}</div></div>
+    <div class="modal-kv"><div class="modal-kv-label">NTM EBITDA Multiple</div><div class="modal-kv-value">${d.ntmMultiple}</div></div>
+    <div class="modal-kv"><div class="modal-kv-label">Seller</div><div class="modal-kv-value">${d.seller}</div></div>
+    <div class="modal-kv"><div class="modal-kv-label">Buyer</div><div class="modal-kv-value">${d.buyer}</div></div>
+  `;
+
+  document.getElementById('modalSummary').textContent = d.summary;
+
+  let advHTML = '';
+  if (d.sellAdvisors.length) {
+    const names = d.sellAdvisors.map(a => `<span class="${a.lead ? 'modal-adv-lead' : ''}">${a.name}</span>`).join(', ');
+    advHTML += `<div class="modal-adv-row"><span class="modal-adv-side sell">SELL</span><span class="modal-adv-names">${names}</span></div>`;
+  }
+  if (d.buyAdvisors.length) {
+    const names = d.buyAdvisors.map(a => `<span class="${a.lead ? 'modal-adv-lead' : ''}">${a.name}</span>`).join(', ');
+    advHTML += `<div class="modal-adv-row"><span class="modal-adv-side buy">BUY</span><span class="modal-adv-names">${names}</span></div>`;
+  }
+  document.getElementById('modalAdvisors').innerHTML = advHTML;
+
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+modalClose.addEventListener('click', closeModal);
+overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
